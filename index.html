@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中世紀歐洲化妝品｜文物觀察誌</title>
+
+<style>
+/* --- 全局與版面樣式 --- */
+body {
+    font-family: "Noto Serif TC", serif;
+    margin: 0;
+    background-color: #f5f3ef;
+    color: #333;
+}
+
+header {
+    background: #1f1f1f;
+    color: #fff;
+    text-align: center;
+    padding: 30px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.post {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 40px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+/* --- 時間軸樣式 --- */
+.timeline {
+    position: relative;
+    margin-top: 30px;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 0;
+    width: 3px;
+    height: 100%;
+    background: #999;
+}
+
+.item {
+    position: relative;
+    margin-bottom: 30px;
+    cursor: pointer;
+}
+
+.item::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    background: #555;
+    border-radius: 50%;
+}
+
+.card {
+    background: #fafafa;
+    padding: 15px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    background: #f0f0f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.effect {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    color: #b33;
+    transition: all 0.3s ease;
+    margin-top: 0;
+}
+
+.item:hover .effect {
+    opacity: 1;
+    max-height: 100px;
+    margin-top: 8px;
+}
+
+/* --- 表格專屬樣式 --- */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background: #fafafa;
+    min-width: 600px;
+}
+
+.history-table th,
+.history-table td {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    line-height: 1.6;
+}
+
+.history-table th {
+    background-color: #1f1f1f;
+    color: #fff;
+    font-weight: normal;
+    white-space: nowrap;
+}
+
+.history-table tbody tr {
+    transition: background-color 0.3s ease;
+}
+
+.history-table tbody tr:hover {
+    background-color: #e8e8e8;
+}
+
+.danger-text {
+    color: #b33;
+    font-weight: bold;
+}
+
+/* --- 頁尾樣式 --- */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #1f1f1f;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>中世紀歐洲化妝品</h1>
+    <p>美的代價：一條時間軸</p>
+</header>
+
+<div class="container">
+
+    <div class="post">
+        <h2>🕰️ 美容史時間軸（互動版）</h2>
+        <p>將游標移至卡片上，查看隱藏的驚人副作用。</p>
+
+        <div class="timeline">
+            <div class="item">
+                <div class="card">
+                    <b>古埃及</b>：孔雀石眼影、香油
+                    <div class="effect">副作用：重金屬累積，可能慢性中毒</div>
+                    <img src="image_3.png" alt="古埃及化妝盒" style="width:100%; margin-top:10px; border-radius:8px;">
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="card">
+                    <b>古希臘羅馬</b>：鉛粉美白
+                    <div class="effect">副作用：鉛中毒、神經損傷</div>
+                    <img src="image_0.png" alt="瓶和盤的白鉛粉末" style="width:100%; margin-top:10px; border-radius:8px;">
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="card">
+                    <b>中世紀歐洲</b>：放血、天然成分（如燕麥粉）
+                    <div class="effect">副作用：失血、器官衰竭、受嚴格限制</div>
+                    <img src="image_2.png" alt="天然粉末，可能有小麥成分" style="width:100%; margin-top:10px; border-radius:8px;">
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="card">
+                    <b>文藝復興</b>：伊麗莎白一世風格化妝（威尼斯白鉛與胭脂）
+                    <div class="effect">副作用：鉛中毒、視力模糊（顛茄）、失明</div>
+                    <img src="image_1.png" alt="伊麗莎白一世肖像，厚重的鉛粉和胭脂化妝" style="width:100%; margin-top:10px; border-radius:8px;">
+                </div>
+            </div>
+
+            <div class="item">
+                <div class="card">
+                    <b>18–19世紀</b>：砒霜美容與諷刺漫畫
+                    <div class="effect">副作用：器官損壞、致命中毒</div>
+                    <img src="image_4.png" alt="喬治亞時代諷刺漫畫：修復面部的六個階段" style="width:100%; margin-top:10px; border-radius:8px;">
+                </div>
+            </div>
+        </div> </div> <div class="post">
+        <h2>📊 歐洲化妝品歷史演變總覽</h2>
+        <p>從古代的天然信仰到現代的科學萃取，人類為了追求美麗，曾付出過許多難以想像的代價。</p>
+        
+        <div class="table-responsive">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>時期</th>
+                        <th>代表材料與技術</th>
+                        <th>特徵與目的</th>
+                        <th>風險與副作用</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>🏺 古希臘、古羅馬</b></td>
+                        <td>天然油脂、花朵、香料；部分含水銀</td>
+                        <td>強調自然美。拜占庭與地中海地區與宗教、社會身份相關。</td>
+                        <td class="danger-text">水銀毒性累積</td>
+                    </tr>
+                    <tr>
+                        <td><b>⛪ 中世紀</b></td>
+                        <td>蜂蜜、橄欖油等天然成分</td>
+                        <td>受基督教禁慾主義影響，化妝被視為不道德。僅特殊情況下被默許。</td>
+                        <td>受嚴格宗教與社會限制</td>
+                    </tr>
+                    <tr>
+                        <td><b>🎨 文藝復興時期</b></td>
+                        <td>鉛粉、砷粉（砒霜）、顛茄眼藥水</td>
+                        <td>化妝成為獨立行業。追求蒼白「病態美」，顛茄放大瞳孔。</td>
+                        <td class="danger-text">鉛/砷中毒衰竭、顛茄致盲</td>
+                    </tr>
+                    <tr>
+                        <td><b>⚙️ 工業革命<br>(18–19世紀)</b></td>
+                        <td>第一代油水乳化技術；香料與色素</td>
+                        <td>化學與醫藥學推動工業化。歐洲出現嬌蘭、旁氏等專業化品牌。</td>
+                        <td class="danger-text">早期化學添加劑的健康疑慮</td>
+                    </tr>
+                    <tr>
+                        <td><b>💄 20世紀</b></td>
+                        <td>礦物油、合成護膚配方、乳化技術</td>
+                        <td>大規模商業化（如香奈兒崛起）。「醫學美容」概念萌芽。</td>
+                        <td>部分早期合成成分安全性不足</td>
+                    </tr>
+                    <tr>
+                        <td><b>🔬 現代趨勢</b></td>
+                        <td>肽類、海藻萃取、細胞護理等</td>
+                        <td>強調多元化、個性化。重視產品安全，嚴格避免鉛汞等有毒物質。</td>
+                        <td>需面對新興成分的法規監管</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div> </div> <footer>
+    <p>© 2026 文物觀察誌</p>
+</footer>
+
+</body>
+</html>

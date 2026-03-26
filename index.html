@@ -7,24 +7,94 @@
 
 <style>
 /* --- 全局與版面樣式 --- */
+html {
+    scroll-behavior: smooth; /* 啟用平滑捲動效果 */
+}
+
 body {
     font-family: "Noto Serif TC", serif;
-    margin: 0;
+    margin: 0; /* 滿版必需：清理全域邊距 */
     background-color: #f5f3ef;
     color: #333;
+    overflow-x: hidden; 
 }
 
-header {
-    background: #1f1f1f;
-    color: #fff;
-    text-align: center;
-    padding: 30px;
+/* --- 滿版頂部大圖與排版樣式 --- */
+#scrolling-banner {
+    position: fixed; /* 固定在螢幕最上方，由 JS 控制滾動位移 */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 80vh; /* 高度為螢幕的 80% */
+    z-index: -100; /* 確保在內容底層 */
+    opacity: 0.85; /* 初始透明度 85% */
+    
+    /* 背景圖片設置 */
+    background-image: url('圖8.jpeg'); 
+    background-size: cover;
+    background-position: center top;
+    
+    /* 使用 Flexbox 讓文字對齊【左側中間】 */
+    display: flex; 
+    align-items: center; 
+    justify-content: flex-start; 
+    
+    /* 預設的遮罩狀態：100% 顯示 */
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 100%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 100%, rgba(0,0,0,0) 100%);
+    will-change: transform, mask-image;
 }
 
+/* 視覺輔助：加強圖片「由下至上」融入背景色的漸層 */
+#scrolling-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 50%; /* 底部 50% 區域做漸層融入 */
+    background: linear-gradient(to top, #f5f3ef 0%, transparent 100%);
+    z-index: -1;
+}
+
+/* 網誌大標題文字樣式 (單行顯示設定) */
+.banner-text {
+    margin-left: 8%; /* 距離左側的留白 */
+    max-width: 90%; /* 增加寬度以容納單行文字 */
+    z-index: 2; /* 確保文字在圖片之上 */
+    display: flex; /* 讓主副標題在同一行 */
+    align-items: baseline; /* 讓文字底部對齊 */
+    gap: 15px; /* 主標題與副標題之間的間距 */
+}
+
+.banner-text h1 {
+    color: white; 
+    text-shadow: 2px 3px 15px rgba(0,0,0,0.9); /* 陰影確保在明亮圖片上清晰可見 */
+    font-size: 3.8em; 
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin: 0;
+    white-space: nowrap; /* 強制單行顯示 */
+}
+
+.banner-text p {
+    color: white;
+    text-shadow: 2px 3px 15px rgba(0,0,0,0.9);
+    font-size: 1.5em;
+    margin: 0;
+    letter-spacing: 2px;
+    white-space: nowrap; /* 強制單行顯示 */
+}
+
+/* 網誌內容主體：從圖片下方開始 */
 .container {
     max-width: 900px;
-    margin: 30px auto;
+    margin: 0 auto;
     padding: 20px;
+    position: relative;
+    z-index: 100; 
+    margin-top: 80vh; /* 將內容推到 80vh 的下方 */
+    background-color: transparent; 
 }
 
 .post {
@@ -32,7 +102,140 @@ header {
     padding: 25px;
     border-radius: 12px;
     margin-bottom: 40px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 -5px 25px rgba(0,0,0,0.06); 
+    scroll-margin-top: 40px; /* 點擊目錄捲動時，上方預留一點空間 */
+}
+
+/* --- 導覽列：浮動目錄 (Table of Contents) --- */
+.floating-toc {
+    position: fixed;
+    left: 3%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    z-index: 1000;
+    opacity: 0; /* 初始隱藏，靠 JS 顯示 */
+    visibility: hidden;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(5px);
+}
+
+.floating-toc.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.floating-toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.floating-toc li {
+    margin-bottom: 15px;
+}
+
+.floating-toc li:last-child {
+    margin-bottom: 0;
+}
+
+.floating-toc a {
+    text-decoration: none;
+    color: #666;
+    font-size: 0.95em;
+    font-weight: bold;
+    transition: color 0.2s ease;
+}
+
+.floating-toc a:hover {
+    color: #b33;
+}
+
+/* --- 導覽列：回到頂部按鈕 --- */
+#back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #1f1f1f;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    z-index: 1000;
+    opacity: 0; /* 初始隱藏，靠 JS 顯示 */
+    visibility: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+#back-to-top:hover {
+    background-color: #b33;
+    transform: translateY(-5px);
+}
+
+/* --- ✨ 引言區塊 (Blockquote) 視覺設計 --- */
+.highlight-quote {
+    font-size: 1.2em;
+    font-style: italic;
+    color: #8c2a2a;
+    background: #fdf8f8;
+    border-left: 5px solid #b33;
+    margin: 25px 0;
+    padding: 20px 25px 20px 45px;
+    position: relative;
+    border-radius: 0 8px 8px 0;
+    line-height: 1.6;
+}
+
+.highlight-quote::before {
+    content: "“";
+    font-size: 3.5em;
+    color: rgba(179, 51, 51, 0.15);
+    position: absolute;
+    left: 10px;
+    top: 5px;
+    font-family: "Georgia", serif;
+    line-height: 1;
+}
+
+.highlight-quote .quote-source {
+    display: block;
+    margin-top: 12px;
+    font-size: 0.8em;
+    color: #666;
+    font-style: normal;
+    text-align: right;
+}
+
+/* --- 圖片統一縮小與置中樣式 --- */
+.feature-img {
+    width: 60%;
+    max-width: 400px;
+    display: block;
+    margin: 15px auto;
+    border-radius: 12px;
+}
+
+.card img {
+    width: 55%;
+    max-width: 250px;
+    display: block;
+    margin: 15px auto 5px;
+    border-radius: 8px;
 }
 
 /* --- 時間軸樣式 --- */
@@ -92,8 +295,92 @@ header {
 
 .item:hover .effect {
     opacity: 1;
-    max-height: 100px;
+    max-height: 200px;
     margin-top: 8px;
+}
+
+/* --- 圖片組件樣式（並排與單圖通用） --- */
+.image-container {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 讓內部元素置中 */
+    text-align: center; 
+}
+
+.image-container img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 0;
+}
+
+.image-caption {
+    font-size: 0.85em;
+    color: #666;
+    margin-top: 8px;
+    margin-bottom: 0;
+    display: block;
+    text-align: center; /* 強制文字置中 */
+    width: 100%;
+}
+
+/* --- 互動式圖片彈出介紹樣式 --- */
+.interactive-img-wrapper {
+    margin: 15px auto 5px;
+    padding: 5px;
+    border-radius: 8px;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.interactive-img-wrapper:hover {
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-color: #eee;
+}
+
+.interactive-img-wrapper img {
+    width: 55%;
+    max-width: 250px;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+}
+
+.img-details {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    text-align: left;
+    transition: all 0.5s ease;
+    font-size: 0.9em;
+    color: #444;
+    line-height: 1.6;
+}
+
+.interactive-img-wrapper:hover .img-details {
+    max-height: 800px; 
+    opacity: 1;
+    margin-top: 15px;
+    padding: 10px;
+}
+
+.img-details h4 {
+    margin: 0 0 10px 0;
+    color: #b33;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+
+.img-details ul {
+    margin: 5px 0 15px 0;
+    padding-left: 20px;
+}
+
+.img-details li {
+    margin-bottom: 6px;
 }
 
 /* --- 表格專屬樣式 --- */
@@ -140,6 +427,23 @@ header {
     font-weight: bold;
 }
 
+/* --- 專題區塊樣式 --- */
+.topic-section h3 {
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+    margin-top: 30px;
+    color: #b33;
+}
+
+.topic-section ul {
+    line-height: 1.8;
+    color: #444;
+}
+
+.topic-section li {
+    margin-bottom: 12px;
+}
+
 /* --- 頁尾樣式 --- */
 footer {
     text-align: center;
@@ -147,63 +451,293 @@ footer {
     background: #1f1f1f;
     color: #aaa;
 }
+
+/* =========================================
+   手機版體驗優化 (RWD 響應式設計)
+   ========================================= */
+@media (max-width: 1100px) {
+    .floating-toc {
+        display: none; 
+    }
+}
+
+@media (max-width: 768px) {
+    .banner-text {
+        margin-left: 5%;
+        max-width: 95%;
+        gap: 10px; 
+    }
+    .banner-text h1 {
+        font-size: 2em; 
+    }
+    .banner-text p {
+        font-size: 1.1em; 
+    }
+
+    .effect {
+        opacity: 1;
+        max-height: 200px;
+        margin-top: 8px;
+        color: #b33; 
+    }
+    
+    .img-details {
+        opacity: 1;
+        max-height: 1200px;
+        margin-top: 15px;
+        padding: 10px;
+        border-top: 1px dashed #ddd; 
+    }
+    
+    .interactive-img-wrapper:hover {
+        background: transparent;
+        box-shadow: none;
+        border-color: transparent;
+    }
+
+    .card-images {
+        flex-direction: column; 
+        align-items: center;
+    }
+    .card-images .image-container {
+        width: 80%; 
+        margin-bottom: 15px;
+    }
+}
 </style>
 </head>
 
 <body>
 
-<header>
-    <h1>中世紀歐洲化妝品</h1>
-    <p>美的代價：一條時間軸</p>
-</header>
+<nav class="floating-toc" id="tocMenu">
+    <ul>
+        <li><a href="#sec-timeline">🕰️ 美容史時間軸</a></li>
+        <li><a href="#sec-eye">👁️ 眼妝的雙面刃</a></li>
+        <li><a href="#sec-base">🎭 致命底妝誘惑</a></li>
+        <li><a href="#sec-lipstick">💄 紅唇演進史</a></li>
+        <li><a href="#sec-summary">📊 歷史總覽</a></li>
+    </ul>
+</nav>
+
+<button id="back-to-top" title="回到頂部">&#8593;</button>
+
+<div id="scrolling-banner">
+    <div class="banner-text">
+        <h1>中世紀歐洲化妝品</h1>
+        <p>變美、代價</p>
+    </div>
+</div>
 
 <div class="container">
 
-    <div class="post">
-        <h2>🕰️ 美容史時間軸（互動版）</h2>
+    <div class="post" id="sec-timeline">
+        <h2>🕰️ 美容史時間軸 </h2>
         <p>將游標移至卡片上，查看隱藏的驚人副作用。</p>
 
         <div class="timeline">
             <div class="item">
                 <div class="card">
-                    <b>古埃及</b>：孔雀石眼影、香油
+                    <b>古埃及（約西元前 4000 年）</b>：孔雀石眼影、香油
                     <div class="effect">副作用：重金屬累積，可能慢性中毒</div>
-                    <img src="image_3.png" alt="古埃及化妝盒" style="width:100%; margin-top:10px; border-radius:8px;">
+                    <p style="margin-top:10px; font-size:0.9em; color:#666;">
+                        古埃及人利用天然礦物，如孔雀石（Malachite）與方鉛礦（Galena），製作出經典的科爾（Kohl）黑眼線與黑綠色眼影。除此之外，他們也使用香油與蜂蜜進行保養。
+                    </p>
+                    
+                    <div style="padding: 10px; border-radius: 8px;">
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px;">
+                            <div style="flex: 1; display: flex; flex-direction: column; gap: 15px;">
+                                <div class="image-container">
+                                    <img src="圖9.webp" alt="孔雀石塊與研磨後的黑綠色眼影粉末原料" loading="lazy">
+                                    <span class="image-caption">孔雀石眼影，一種黑綠色眼影粉末原料</span>
+                                </div>
+                                <div class="image-container">
+                                    <img src="圖11.jpg" alt="古埃及方鉛礦眼影人像" loading="lazy">
+                                    <span class="image-caption">圖11：古埃及科爾眼線應用示例 (科爾由原料研磨而成)</span>
+                                </div>
+                            </div>
+                            <div class="image-container" style="flex: 1;">
+                                <img src="圖10.jpg" alt="研磨後的方鉛礦科爾眼線粉末原料" loading="lazy" style="height: 100%; object-fit: cover;">
+                                <span class="image-caption" style="margin-top: 8px;">方鉛礦眼影，主要成份為硫化鉛，是一種稀有礦物</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top:15px; font-size:0.9em; color:#666;">
+                        埃及語中的「keme」指的是埃及土地的黑土，這項先進的知識，最終造就了現代的「化學」一詞！下方為保存化妝工具與原料的精緻化妝盒文物。
+                    </p>
+                    <div class="image-container" style="margin-top: 15px;">
+                        <img src="圖5.jpeg" alt="古埃及化妝盒文物" loading="lazy" style="width: 55%; max-width: 250px;">
+                        <span class="image-caption">古埃及化妝盒</span>
+                    </div>
                 </div>
             </div>
 
             <div class="item">
                 <div class="card">
-                    <b>古希臘羅馬</b>：鉛粉美白
+                    <b>古希臘與古羅馬（約西元前 1000 年）</b>：鉛粉，用於美白
                     <div class="effect">副作用：鉛中毒、神經損傷</div>
-                    <img src="image_0.png" alt="瓶和盤的白鉛粉末" style="width:100%; margin-top:10px; border-radius:8px;">
+                    <p style="margin-top:10px; font-size:0.9em; color:#666;">
+                        當時的歐洲人追求極致白皙，認為白皙的皮膚代表不需戶外勞動的貴族階層。除了長期使用劇毒的「鉛白」來塗抹臉部，白堊土（Chalk）也是一種天然的美白基底材料。此外，他們利用天然植物，如桑葚提煉紅色汁液，作為口紅和腮紅。
+                    </p>
+                    
+                    <div class="interactive-img-wrapper">
+                        <img src="圖12.jpg" alt="白堊土，一種早期的天然美白材料" loading="lazy">
+                        <div class="img-details">
+                            <h4>💡 白堊土 (Chalk) 科普</h4>
+                            <b>一、 科學定義與成因</b>
+                            <ul>
+                                <li><b>組成成份：</b>主要由方解石（Calcite）構成，屬於一種沉積碳酸鹽岩（石灰石）。</li>
+                                <li><b>形成過程：</b>由深海底部的微小浮游生物遺骸，經過長期沉降與壓縮而成。</li>
+                                <li><b>物理特性：</b>質地柔軟、呈白色、具多孔性。</li>
+                                <li><b>主要分佈：</b>常見於西歐（如法國、英國肯特郡的多佛白崖）。</li>
+                            </ul>
+                            <b>二、 產業與日常生活應用</b>
+                            <p style="margin: 5px 0 5px 0;">白堊土的用途廣泛，跨足工業、農業及文教領域：</p>
+                            <ul>
+                                <li><b>建築與工業：</b>用於生產生石灰、磚塊製造及建築油灰。</li>
+                                <li><b>農業用途：</b>調節土壤酸鹼值，提高高酸度土壤的 pH 值。</li>
+                                <li><b>文教用品：</b>製作黑板粉筆（雖然現代粉筆也常由石膏或其他礦物製成）。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; margin-top: 15px;">
+                        <div class="image-container" style="flex: 1 1 calc(50% - 10px); max-width: calc(50% - 10px);">
+                            <img src="圖7.jpg" alt="白堊粉末顆粒" loading="lazy">
+                            <span class="image-caption">鉛粉，古羅馬時期的美白粉末原料</span>
+                        </div>
+                        <div class="image-container" style="flex: 1 1 calc(50% - 10px); max-width: calc(50% - 10px);">
+                            <img src="圖13.jpg" alt="新鮮桑葚，提煉紅色汁液作為口紅和腮紅" loading="lazy">
+                            <span class="image-caption">桑葚，提煉紅色汁液作為口紅和腮紅</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <div class="item">
                 <div class="card">
-                    <b>中世紀歐洲</b>：放血、天然成分（如燕麥粉）
-                    <div class="effect">副作用：失血、器官衰竭、受嚴格限制</div>
-                    <img src="image_2.png" alt="天然粉末，可能有小麥成分" style="width:100%; margin-top:10px; border-radius:8px;">
+                    <b>中世紀歐洲</b>：鉛粉、放血
+                    <div class="effect">副作用：失血、器官衰竭、死亡</div>
+                    
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-around; gap: 10px; margin-top: 15px;">
+                        <div class="image-container" style="flex: 1 1 calc(50% - 10px); max-width: calc(50% - 10px);">
+                            <img src="圖4.webp" alt="白麵粉" loading="lazy">
+                            <span class="image-caption">白麵粉</span>
+                        </div>
+                        <div class="image-container" style="flex: 1 1 calc(50% - 10px); max-width: calc(50% - 10px);">
+                            <img src="圖7.jpg" alt="鉛粉" loading="lazy">
+                            <span class="image-caption">鉛粉</span>
+                        </div>
+                    </div>
+                    
                 </div>
             </div>
 
             <div class="item">
                 <div class="card">
-                    <b>文藝復興</b>：伊麗莎白一世風格化妝（威尼斯白鉛與胭脂）
-                    <div class="effect">副作用：鉛中毒、視力模糊（顛茄）、失明</div>
-                    <img src="image_1.png" alt="伊麗莎白一世肖像，厚重的鉛粉和胭脂化妝" style="width:100%; margin-top:10px; border-radius:8px;">
+                    <b>文藝復興</b>：顛茄放大瞳孔
+                    <div class="effect">副作用：視力模糊、幻覺、失明</div>
+                    <img src="圖3.jpeg" alt="顛茄植物" loading="lazy" class="feature-img">
                 </div>
             </div>
 
             <div class="item">
                 <div class="card">
-                    <b>18–19世紀</b>：砒霜美容與諷刺漫畫
+                    <b>18–19世紀</b>：砒霜美容
                     <div class="effect">副作用：器官損壞、致命中毒</div>
-                    <img src="image_4.png" alt="喬治亞時代諷刺漫畫：修復面部的六個階段" style="width:100%; margin-top:10px; border-radius:8px;">
                 </div>
             </div>
-        </div> </div> <div class="post">
+        </div> 
+    </div> 
+
+    <div class="post topic-section" id="sec-eye">
+        <h2>👁️ 專題：眼妝的演進與雙面刃</h2>
+        <p>眼妝在古代不僅是為了追求美麗，更承載著醫療與信仰的雙重意義。然而，這種美麗的背後卻往往隱藏著致命的危機。</p>
+
+        <h3>✨ 益處與信仰：不僅僅是為了美</h3>
+        <ul>
+            <li><b>抗菌保護：</b>古埃及眼妝中含有的鉛化合物，在當時的環境下具有意外的抗菌保護作用。</li>
+            <li><b>預防感染：</b>這些化妝品能通過激活免疫反應和殺死有害細菌來預防感染，從而減少了白內障、失明和眼部瘢痕的形成。</li>
+            <li><b>社會與信仰：</b>埃及男性普遍使用眼妝來展現社會地位。而畫上著名的「荷魯斯之眼」，更被認為能獲得庇佑、分辨善惡、捍衛健康與幸福，甚至擁有起死回生的神秘力量。</li>
+            <li><b>化學的語源：</b>古埃及語中的「keme」指的是埃及土地的黑土，這項調製化妝品的先進知識，最終造就了現代的「化學（Chemistry）」一詞！</li>
+        </ul>
+
+        <h3>⚠️ 潛在壞處：美麗的沉重代價</h3>
+        <ul>
+            <li class="danger-text"><b>鉛中毒風險：</b>古埃及眼妝中廣泛使用的鉛化合物（如方鉛礦、月桂石等），在現代醫學看來極可能導致鉛中毒，這對當時的幼兒來說尤其是一個嚴重的健康問題。</li>
+        </ul>
+
+        <h3>📖 稱呼上的演變</h3>
+        <p>同一種眼部產品（眼影/眼線），在不同地區和時代有著截然不同的稱呼：</p>
+        <ul>
+            <li><b>現代埃及/阿拉伯人：</b> 科爾（Kohl）</li>
+            <li><b>古羅馬人/希臘人：</b> 科里隆（Korrion）</li>
+            <li><b>現代印度-巴基斯坦：</b> 蘇爾馬（Surma）</li>
+        </ul>
+    </div>
+    
+    <div class="post topic-section" id="sec-base">
+        <h2>🎭 專題：底妝的追求與致命代價</h2>
+        <p>為了追求如雕像般完美、象徵貴族階級的極致白皙膚色，古代歐洲人在底妝材料的選擇上，常常遊走在美麗與死亡的邊緣。</p>
+
+        <h3>💀 古希臘羅馬的鉛白狂熱</h3>
+        <ul>
+            <li class="danger-text"><b>鉛中毒風險：</b>在古希臘羅馬時期，為了追求極致的白皙，歐洲人開始長期使用劇毒的「鉛白」來塗抹臉部，這成為了日後數個世紀的致命風潮。</li>
+        </ul>
+
+        <h3>👑 歷史特寫：致命的威尼斯白鉛</h3>
+        <p>英國都鐸王朝伊莉莎白一世（1533-1603）的經典化妝風格，正是這種底妝狂熱的最高峰。為了掩蓋天花留下的疤痕並維持統治者的威儀，她大量使用被稱為「威尼斯白鉛（Venetian Ceruse）」的化妝品。</p>
+        <p>這種粉底正是以劇毒的鉛為主要原料，長期使用不僅導致皮膚腐蝕、牙齒脫落，更對她的健康造成了不可逆的嚴重損害。</p>
+        <div class="image-container" style="margin-top: 15px;">
+            <img src="圖6.jpeg" alt="英國女王化妝肖像" loading="lazy" style="width: 60%; max-width: 400px;">
+            <span class="image-caption">圖為伊莉莎白一世，因長期使用鉛白導致健康受損</span>
+        </div>
+    </div>
+
+    <div class="post topic-section" id="sec-lipstick">
+        <h2>💄 專題：唇妝的演進與稱呼變遷</h2>
+        <p>從古老的奇特配方到現代的金屬管包裝，口紅的演進史充滿了驚奇與創新。</p>
+
+        <h3>☠️ 古代唇妝的健康隱患</h3>
+        <ul>
+            <li class="danger-text"><b>水銀中毒：</b>古羅馬人曾開發富含水銀的海藻作為口紅原料，最終導致許多人因水銀中毒而死亡。</li>
+            <li><b>健康不良影響：</b>早期口紅的配方極不穩定，通常包含顏料粉、粉碎的昆蟲、黃油、蜂蠟和橄欖油等。這些成分只能持續幾個小時就會腐敗，並且經常對使用者的健康產生不良影響。</li>
+        </ul>
+
+        <h3>🏷️ 「口紅」的稱呼與形態發展</h3>
+        <ul>
+            <li><b>專有名詞確立：</b>「口紅」一詞直到 1880 年才首次被正式使用。</li>
+            <li><b>早期商品名稱：</b>真正意義上的第一款口紅（以紙包裹紅色膏體）在 1883 年的阿姆斯特丹國際博覽會上展出，當時它被浪漫地稱為<b>「愛神的魔棒」</b>。</li>
+        </ul>
+
+        <h3>發明與配方演進</h3>
+        <ul>
+            <li><b>固體唇膏：</b>許多歷史學家讚揚古代阿拉伯美容師 Abu al-Qasim al-Zahrawi 發明了第一批固體唇膏。到了 17世紀，伊莉莎白一世發明了以石膏為基材的固體唇膏，這成為了現代口紅的遠祖。</li>
+            <li><b>防吻唇膏：</b>1927 年，法國化學家 Paul Baudercroux 發明了名為 Rouge Baiser 的防吻唇膏。</li>
+            <li><b>長效口紅：</b>1950 年後，化學家 Helen Bishop 成功發明了不暈染的 No-Smear Lipstick。</li>
+            <li><b>唇彩：</b>20 世紀 30 年代，化妝品牌 Max Factor 發明了現代意義上的唇彩。</li>
+        </ul>
+
+        <h3>口紅的容器革命</h3>
+        <ul>
+            <li><b>金屬管容器：</b>1915 年，Maurice Levy 發明了帶有小桿的金屬管容器，這被稱為「Levy Tube」。</li>
+            <li><b>旋轉管：</b>1923 年，詹姆斯·布魯斯·梅森 Jr. (James Bruce Mason Jr.) 申請了第一個現代人熟悉的「旋轉管」專利。</li>
+        </ul>
+
+        <h3>🚫 美麗的罪名：社會對口紅的偏見與獵巫</h3>
+        
+        <blockquote class="highlight-quote">
+            凡是依靠口紅、香水等化妝品「誘騙男人結婚」的女性，都要受到嚴厲的懲處！
+            <span class="quote-source">— 18世紀 英國國會法案</span>
+        </blockquote>
+
+        <ul>
+            <li><b>撒旦的化身：</b>整個中世紀，歐洲的教士們嚴厲譴責塗口紅的女性，認為她們是「撒旦的化身」，公然違抗上帝。</li>
+            <li><b>美國的禁令嘗試：</b>1915 年，美國堪薩斯州立法機關曾試圖立案禁止 44 歲以下的女性塗口紅，理由竟是它「製造了虛假的形象」。</li>
+        </ul>
+    </div>
+
+    <div class="post" id="sec-summary">
         <h2>📊 歐洲化妝品歷史演變總覽</h2>
         <p>從古代的天然信仰到現代的科學萃取，人類為了追求美麗，曾付出過許多難以想像的代價。</p>
         
@@ -257,9 +791,45 @@ footer {
                 </tbody>
             </table>
         </div>
-    </div> </div> <footer>
+    </div> 
+</div> 
+
+<footer>
     <p>© 2026 文物觀察誌</p>
 </footer>
+
+<script>
+    window.addEventListener('scroll', function() {
+        var banner = document.getElementById('scrolling-banner');
+        var scrollY = window.scrollY;
+        
+        banner.style.transform = 'translateY(' + (-scrollY * 0.4) + 'px)';
+        
+        var maxScroll = window.innerHeight * 0.6; 
+        var progress = Math.min(scrollY / maxScroll, 1);
+        var solid = 100 - (progress * 60);
+        var fade = solid + 20; 
+        if(fade > 100) fade = 100;
+
+        var maskValue = 'linear-gradient(to bottom, rgba(0,0,0,1) ' + solid + '%, rgba(0,0,0,0) ' + fade + '%)';
+        banner.style.webkitMaskImage = maskValue;
+        banner.style.maskImage = maskValue;
+
+        var tocMenu = document.getElementById('tocMenu');
+        var backToTopBtn = document.getElementById('back-to-top');
+        if (scrollY > window.innerHeight * 0.5) {
+            tocMenu.classList.add('visible');
+            backToTopBtn.classList.add('visible');
+        } else {
+            tocMenu.classList.remove('visible');
+            backToTopBtn.classList.remove('visible');
+        }
+    });
+
+    document.getElementById('back-to-top').addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
 
 </body>
 </html>
